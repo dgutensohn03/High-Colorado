@@ -73,3 +73,5 @@ This is a portfolio planning tool, not a navigation system, guide service or saf
 [Case study](docs/CASE_STUDY.md) · [Proposed architecture](docs/ARCHITECTURE.md) · [Live-data strategy](docs/LIVE_DATA.md) · [Media provenance](docs/MEDIA_SOURCES.md) · [Interview notes](docs/INTERVIEW.md) · [Release history](docs/RELEASE_HISTORY.md)
 
 See [engineering quality review](docs/QUALITY_REVIEW.md) for cache and weather integrity corrections.
+
+The pre-publication browser gate exercises three viewport profiles, deterministic weather failures, list-mode map recovery, saved trip state and Chromium offline navigation. Evidence is available in workflow artifacts; live map rendering and real-device testing remain separate checks.

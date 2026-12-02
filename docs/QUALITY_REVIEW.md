@@ -13,3 +13,6 @@ All three weather screens use weather.js for response validation, trusted endpoi
 
 ## Resilience increment
 Trip storage now validates known peaks, deduplicates IDs, validates date/time strings and gear flags, and reports write failures. Explore and Plan switch to list mode when map initialization fails; the detail map reports unavailable status. Four storage tests are included in the existing quality gate. Browser-level verification is still required; map tile failures after initialization and full offline planning remain to be exercised.
+
+## Browser quality gate
+The deployment workflow now runs Chromium desktop/tablet and WebKit phone profiles against the actual Pages subpath. Deterministic NWS and Commons fixtures and blocked map dependencies exercise fallback navigation, trip persistence, alert failures and recovery. Chromium also verifies service-worker-controlled offline planning and fallback navigation. Screenshots and JSON results are retained as CI artifacts. This does not verify the real map renderer, external tile availability, actual NWS data, or physical-device behavior. Publication is blocked if any profile fails.
