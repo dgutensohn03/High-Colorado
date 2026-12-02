@@ -62,7 +62,7 @@ Open http://localhost:4173. Service workers require HTTP(S), not file URLs. The 
 
 ## Verification and delivery
 
-The Pages workflow uploads the static site. Check [current workflow status](https://github.com/dgutensohn03/High-Colorado/actions). Browser regression, offline behavior, source failures and route accuracy deserve independent verification; deployment alone does not certify them.
+The Pages workflow runs service-worker cache isolation and offline fallback regression tests before uploading the static site. Run locally with `node --test tests/cache.test.cjs`. Check [current workflow status](https://github.com/dgutensohn03/High-Colorado/actions). Browser regression, offline behavior, source failures and route accuracy deserve independent verification; deployment alone does not certify them.
 
 ## Scope and safety
 
@@ -71,3 +71,5 @@ This is a portfolio planning tool, not a navigation system, guide service or saf
 ## Documentation
 
 [Case study](docs/CASE_STUDY.md) · [Proposed architecture](docs/ARCHITECTURE.md) · [Live-data strategy](docs/LIVE_DATA.md) · [Media provenance](docs/MEDIA_SOURCES.md) · [Interview notes](docs/INTERVIEW.md) · [Release history](docs/RELEASE_HISTORY.md)
+
+See [engineering quality review](docs/QUALITY_REVIEW.md) for cache and weather integrity corrections.

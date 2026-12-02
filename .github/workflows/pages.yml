@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Service-worker isolation and offline regression tests
+        run: node --test tests/cache.test.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload static site
