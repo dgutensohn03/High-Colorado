@@ -12,7 +12,7 @@ const profiles=[
 const results=[];
 for(const [engine,name,viewport] of profiles){
  const browser=await engine.launch();
- const context=await browser.newContext({viewport,reducedMotion:'reduce',acceptDownloads:true});
+ const context=await browser.newContext({viewport,reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'});
  const page=await context.newPage();
  const errors=[];
  let failAlerts=false;
@@ -92,19 +92,27 @@ for(const [engine,name,viewport] of profiles){
   await page.waitForFunction(()=>document.getElementById('fresh').textContent.startsWith('Updated'));
   await go('learn.html');await capture('learn');
   if(name==='desktop'){
-   // Real service worker: core shell survives loss of connectivity.
-   await page.evaluate(()=>navigator.serviceWorker.ready);
-   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-   await context.setOffline(true);
-   await page.goto(new URL('planner.html',base).href,{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>document.getElementById('daysLabel').textContent==='2 climb days');
-   await page.locator('#plannerBrowseList').waitFor({state:'visible'});
-   await capture('offline-planner');
-   await page.goto(new URL('missing-offline-page.html',base).href,{waitUntil:'domcontentloaded'});
-   await page.getByRole('heading',{name:'High Colorado is offline.'}).waitFor();
-   await capture('offline-fallback');
-   await context.setOffline(false);
-   await go('index.html');
+   // Use a separate context with a real service worker, and no request routing.
+   const saved=await page.evaluate(()=>localStorage.getItem('high-colorado-demo-v1'));
+   const offlineContext=await browser.newContext({viewport,reducedMotion:'reduce'});
+   try{
+    const offlinePage=await offlineContext.newPage();
+    offlinePage.on('pageerror',e=>errors.push(e.message));
+    await offlinePage.goto(new URL('learn.html',base).href,{waitUntil:'domcontentloaded'});
+    await offlinePage.evaluate(async(saved)=>{localStorage.setItem('high-colorado-demo-v1',saved);await navigator.serviceWorker.ready;},saved);
+    await offlinePage.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await offlineContext.setOffline(true);
+    await offlinePage.goto(new URL('planner.html',base).href,{waitUntil:'domcontentloaded'});
+    await offlinePage.waitForFunction(()=>document.getElementById('daysLabel').textContent==='2 climb days');
+    await offlinePage.locator('#plannerBrowseList').waitFor({state:'visible'});
+    await offlinePage.screenshot({path:out+'/'+name+'-offline-planner.png'});
+    await offlinePage.goto(new URL('missing-offline-page.html',base).href,{waitUntil:'domcontentloaded'});
+    await offlinePage.getByRole('heading',{name:'High Colorado is offline.'}).waitFor();
+    await offlinePage.screenshot({path:out+'/'+name+'-offline-fallback.png'});
+    await offlineContext.setOffline(false);
+    const response=await offlinePage.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
+    assert.ok(response?.ok(),'online recovery');
+   }finally{await offlineContext.close();}
   }
   assert.deepEqual(errors,[],name+' uncaught page errors');
   results.push({name,status:'passed'});console.log(name+' passed');

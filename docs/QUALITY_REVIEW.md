@@ -16,3 +16,5 @@ Trip storage now validates known peaks, deduplicates IDs, validates date/time st
 
 ## Browser quality gate
 The deployment workflow now runs Chromium desktop/tablet and WebKit phone profiles against the actual Pages subpath. Deterministic NWS and Commons fixtures and blocked map dependencies exercise fallback navigation, trip persistence, alert failures and recovery. Chromium also verifies service-worker-controlled offline planning and fallback navigation. Screenshots and JSON results are retained as CI artifacts. This does not verify the real map renderer, external tile availability, actual NWS data, or physical-device behavior. Publication is blocked if any profile fails.
+
+The first browser run passed tablet but failed desktop offline fallback and WebKit map fallback. The fixture suite now blocks service workers, and a separate unrouted Chromium context verifies real service-worker offline behavior. This avoids interception conflicts; both assertions remain mandatory. Verify the next run before treating these failures as resolved.
