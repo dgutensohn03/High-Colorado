@@ -1,122 +1,73 @@
 # High Colorado
 
-🌐 **Live Demo:** [High Colorado on GitHub Pages](https://dgutensohn03.github.io/High-Colorado/)
+**Discover, plan and prepare for Colorado's fourteeners.**
 
-**v1.9 polished unified UI** — consistent alpine design system, unified desktop/mobile navigation, Explore → Plan → Conditions → Learn flow, open-license imagery, PWA/offline shell, and living NWS summit data.
+An independent, installable mountain-planning PWA with map-based discovery, explainable itinerary planning and source-aware weather information.
 
-— Installable 14er Planner PWA
+[Live application](https://dgutensohn03.github.io/High-Colorado/) · [Engineering case study](docs/CASE_STUDY.md) · [Developer portfolio](https://dgutensohn03.github.io/dg-portfolio/) · [Deployment checks](https://github.com/dgutensohn03/High-Colorado/actions)
 
-This folder is a GitHub Pages-ready PWA wrapper around the current interactive High Colorado dashboard prototype.
+## Explore the product
 
-## Included now
-- installable Web App Manifest
-- service-worker app-shell caching
-- offline fallback
-- notification permission + local test notification
-- Web Push service-worker handler ready for a backend subscription service
-- GitHub Pages Actions deployment workflow
-- PWA icons
-- architecture and interview-story documentation
-- existing interactive planner demo and explainable planning engine
+| Surface | Experience |
+| --- | --- |
+| [Home](https://dgutensohn03.github.io/High-Colorado/) | Guided entry points |
+| [Explore](https://dgutensohn03.github.io/High-Colorado/explore.html) | Searchable 58-peak catalogue, map/list views and peak details |
+| [Plan](https://dgutensohn03.github.io/High-Colorado/planner.html) | Map-first multi-peak selection and itinerary planning |
+| [Conditions](https://dgutensohn03.github.io/High-Colorado/conditions.html) | NWS forecasts and active alerts with source freshness |
+| [Learn](https://dgutensohn03.github.io/High-Colorado/learn.html) | Route-class and risk education |
 
+## Architecture
 
-## v1.6 map-first trip builder
-The primary selection flow now lives on the map instead of behind the objective picker:
-- all loaded peaks remain visible and tappable
-- search by peak or range directly on the map
-- filter by route class and range
-- tap a marker for a compact route/access/risk preview
-- add/remove the peak without leaving the map
-- selected objectives become numbered itinerary markers
-- a persistent trip tray keeps the selected sequence visible
-- explicit Explore and Fit Trip controls prevent surprise auto-zooming
-- dashed peak-to-peak geometry is labeled as trip sequence, never as a hiking/driving route
-- active objective shows its trailhead parking marker
+```mermaid
+flowchart TD
+  P[Curated peak catalogue] --> E[Explore and planner pages]
+  P --> C[Conditions page]
+  N[Public NWS endpoints] --> C
+  N --> E
+  M[Wikimedia Commons metadata] --> E
+  E --> T[Trip selection and planning logic]
+  S[Service worker and manifest] --> E
+  S --> O[Offline app shell]
+```
 
-The current PWA prototype contains the curated peak records shipped with the demo. The same interaction is designed to operate against the production 58-peak catalog.
+The current demo is a static HTML/CSS/JavaScript PWA with curated peak data, public weather and media requests, and a service worker. The repository includes planning TypeScript. The proposed React/MapLibre/Supabase architecture in [architecture notes](docs/ARCHITECTURE.md) is a future design, not the deployed backend.
 
-## Preview locally
-Service workers require HTTP(S), not `file://`.
+## Engineering decisions
 
-```bash
+- Map selection and trip sequence are distinct from verified hiking or driving routes. Do not infer navigable trails from peak coordinates.
+- Show weather source and freshness; stale or unavailable data is not current information.
+- Wikimedia imagery is filtered for reuse and attributed. Third-party panoramas remain linked rather than copied.
+- The app shell can be cached offline; live weather, imagery and maps may require connectivity.
+- Private accounts, cross-device sync, scheduled push delivery and fully downloaded climb packets require further implementation.
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| index.html, explore.html, planner.html | Discovery and trip planning |
+| conditions.html, learn.html | Weather and education |
+| peaks.js, planning.ts | Catalogue and planning logic |
+| media.js | Open media lookup |
+| app.css, responsive.css | Shared alpine visual system |
+| sw.js, manifest.webmanifest, offline.html | PWA shell and fallback |
+| docs/ | Architecture, freshness, media and interview notes |
+
+## Run locally
+
+```sh
 python3 -m http.server 4173
 ```
 
-Then open `http://localhost:4173`.
+Open http://localhost:4173. Service workers require HTTP(S), not file URLs. The public demo is served by GitHub Pages; no API secrets belong in frontend code.
 
-## Publish with GitHub Pages
-1. Create a GitHub repository and copy this folder to the repository root.
-2. Push to `main`.
-3. In GitHub → Settings → Pages, set **Source** to **GitHub Actions**.
-4. The included `.github/workflows/pages.yml` deploys the repository.
+## Verification and delivery
 
-## Accounts / real push notifications
-GitHub Pages is the static frontend. Production accounts, cross-device sync, private user plans, and remote push delivery require a backend. The recommended portfolio architecture is Supabase Auth + Postgres/RLS + an Edge Function for Web Push subscriptions and scheduled/event-driven notifications.
+The Pages workflow uploads the static site. Check [current workflow status](https://github.com/dgutensohn03/High-Colorado/actions). Browser regression, offline behavior, source failures and route accuracy deserve independent verification; deployment alone does not certify them.
 
-See `docs/ARCHITECTURE.md` and `docs/INTERVIEW.md`.
+## Scope and safety
 
-## v1.7 living-data freshness engine
-High Colorado now treats source freshness as part of the product UX instead of hiding refreshes behind a generic spinner.
+This is a portfolio planning tool, not a navigation system, guide service or safety determination. Verify routes, trailhead access, weather and current conditions with authoritative sources before travel. No forecast or estimated timeline guarantees safe travel. The catalogue does not imply verified route geometry for every peak.
 
-Implemented in the GitHub Pages prototype:
-- exact-point NWS active-alert checks for the selected summit
-- NWS summit forecast refresh orchestration
-- source-specific freshness badges and cached-data age
-- automatic refresh while the app is visible
-- immediate refresh when the device comes back online or the PWA is resumed
-- climb-day weather cadence that becomes more aggressive than normal planning mode
-- explicit adapter states for route conditions, trailhead/closure data, camping/permit data, and seasonal avalanche data
-- service-worker cache bumped to v1.7 so deployed clients do not remain stuck on v1.6
+## Documentation
 
-Recommended production cadences:
-- NWS alerts: 5 minutes while active; refresh on app resume/reconnect
-- NWS forecast/hourly: 15 minutes on climb day; 60 minutes otherwise
-- route/community conditions: 1–2 hours when a trip is near
-- trailhead closures/access/fire restrictions: hourly near departure
-- camping/permit information: every 6 hours until confirmed; recheck day before
-- CAIC: seasonally, after forecast issuance and again before departure when snow is relevant
-
-The static GitHub Pages frontend can directly consume public NWS APIs. Sources that require API keys, normalization, scraping restrictions, cross-origin workarounds, or change detection belong behind the production backend. Do not put private API keys in GitHub Pages JavaScript.
-
-
-## v1.8 — Unified Explore experience
-
-- Adds `explore.html` with a searchable 58-peak catalogue.
-- Each peak opens an immersive Explore page with open-license imagery when available, exact-coordinate NWS weather, nearby-peak bearing/distance exploration, and source-aware route status.
-- Planner map previews now include an **Explore peak** action so discovery and planning form one workflow.
-- Navigation is reorganized around Discover, Plan, Conditions, and Learn.
-- 14ers.com summit panoramas are linked at the source rather than copied into the repository; see `docs/MEDIA_SOURCES.md`.
-- Service-worker cache bumped to v1.8 and includes the Explore page.
-
-## v1.8 unified product experience
-
-High Colorado now has one continuous product structure:
-
-- `index.html` — Home / guided entry points
-- `explore.html` — all 58 named 14ers, interactive USGS map, Wikimedia Commons open imagery, interactive panorama viewer, summit bearings, live NWS weather
-- `planner.html` — map-first multi-peak trip planner and day engine
-- `conditions.html` — live NWS forecast + active alerts with explicit source freshness
-- `learn.html` — visual class/risk education
-
-### Open media pipeline
-
-`media.js` searches Wikimedia Commons with the MediaWiki Action API, requests image metadata, filters for reusable/public-domain/Creative Commons licenses, and renders photographer/license/source attribution in the interface. High Colorado does not mirror 14ers.com panorama files; their 360° experiences stay linked to the original source.
-
-### Publish
-
-```bash
-git add .
-git commit -m "Unify High Colorado explore, planning, conditions and open media"
-git push
-```
-
-## v2.0 Explore / map / weather polish
-
-- Explore Peaks now switches cleanly between an interactive map and photo-rich list view.
-- Quick browse categories organize first-14er ideas, hiking routes, scrambling and planner-ready routes.
-- Peak map previews include open-license Wikimedia imagery and an explicit close control.
-- Peak detail pages include an interactive USGS topo trail/access map. Summit and verified trailhead are shown; route lines remain hidden until verified GPX geometry exists.
-- Summit weather now includes current conditions, seven-day NWS forecast, hourly forecast, active alerts and official live NWS radar access.
-- Build Trip can start with no objectives, can be cleared back to zero, and can switch between map selection and a photo-card route browser.
-- The Build Trip map no longer draws a line between separate mountains. Selected peaks are numbered by trip order only.
-- Service-worker cache: `high-colorado-v2.0-explore-weather-maps`.
+[Case study](docs/CASE_STUDY.md) · [Proposed architecture](docs/ARCHITECTURE.md) · [Live-data strategy](docs/LIVE_DATA.md) · [Media provenance](docs/MEDIA_SOURCES.md) · [Interview notes](docs/INTERVIEW.md) · [Release history](docs/RELEASE_HISTORY.md)
