@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const w=require('../weather.js');
+const p={lat:39,lng:-106},base='https://api.weather.gov';
+const period={temperature:32,shortForecast:'Clear',startTime:'2026-01-01T00:00:00Z'};
+const fixture=(fail='',bad=false)=>async url=>({ok:!url.includes(fail||'never-match'),json:async()=>url.includes('/points/')?{properties:{forecast:base+'/daily',forecastHourly:base+'/hourly'}}:url.includes('/alerts/')?(bad?{}:{features:[]}):{properties:{periods:[period]}}});
+test('successful complete snapshot carries timestamp',async()=>{const x=await w.load(p,fixture(),()=>123);assert.equal(x.fetchedAt,123);assert.equal(x.daily.properties.periods[0].temperature,32);assert.deepEqual(x.alerts.features,[])});
+test('failed alerts or forecasts reject entire snapshot',async()=>{for(const fail of ['/alerts/','/daily','/hourly','/points/'])await assert.rejects(w.load(p,fixture(fail)),/unavailable/)});
+test('malformed alerts cannot become an all-clear',async()=>{await assert.rejects(w.load(p,fixture('',true)),/Invalid alert/)});
+test('untrusted forecast URL rejected',async()=>{await assert.rejects(w.load(p,async()=>({ok:true,json:async()=>({properties:{forecast:'https://example.invalid/',forecastHourly:base+'/hourly'}})})),/Invalid NWS endpoint/)});
+test('invalid coordinates rejected',async()=>{await assert.rejects(w.load({lat:91,lng:0},fixture()),/Invalid summit/)});

@@ -1,6 +1,6 @@
 const PREFIX='high-colorado-';
-const VERSION=PREFIX+'v2.2-isolated';
-const CORE=['./','./index.html','./explore.html','./planner.html','./conditions.html','./learn.html','./offline.html','./manifest.webmanifest','./app.css','./responsive.css','./peaks.js','./media.js','./icons/icon-192.svg','./icons/icon-512.svg'];
+const VERSION=PREFIX+'v2.3-weather';
+const CORE=['./','./index.html','./explore.html','./planner.html','./conditions.html','./learn.html','./offline.html','./manifest.webmanifest','./app.css','./responsive.css','./peaks.js','./media.js','./weather.js','./icons/icon-192.svg','./icons/icon-512.svg'];
 const scope=new URL(self.registration.scope);
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
