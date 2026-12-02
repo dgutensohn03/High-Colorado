@@ -7,7 +7,7 @@ function setup(network){
  const handlers={},deleted=[],saved=[],matches=[];
  const cache={addAll:async()=>{},put:async(req)=>saved.push(req.url),match:async(req)=>{matches.push(typeof req==='string'?req:req.url);return undefined}};
  const self={registration:{scope},addEventListener:(n,fn)=>handlers[n]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}};
- vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,URL,Response,fetch:network,caches:{open:async()=>cache,keys:async()=>['other-app','high-colorado-v1','high-colorado-v2.3-weather'],delete:async k=>deleted.push(k)}});
+ vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,URL,Response,fetch:network,caches:{open:async()=>cache,keys:async()=>['other-app','high-colorado-v1','high-colorado-v2.4-resilience'],delete:async k=>deleted.push(k)}});
  return {handlers,deleted,saved,matches};
 }
 test('activation deletes only obsolete High Colorado caches',async()=>{const x=setup();let pending;x.handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(x.deleted,['high-colorado-v1'])});
