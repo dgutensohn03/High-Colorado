@@ -137,3 +137,6 @@ p,h1,h2,h3,h4,small,strong,a,button,label,.note,.source-note{overflow-wrap:anywh
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* The planner save action must remain available on narrow screens. */
+@media(max-width:520px){.top .top-actions #saveBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal}.top:has(#saveBtn){flex-wrap:wrap}.top:has(#saveBtn) .top-actions{margin-left:0;flex-wrap:wrap}.top:has(#saveBtn)>div:first-child{flex-basis:100%}}

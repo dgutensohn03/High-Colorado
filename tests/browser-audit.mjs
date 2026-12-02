@@ -1,6 +1,6 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, rm } from 'node:fs/promises';
 const base=process.env.AUDIT_URL||'http://127.0.0.1:4173/High-Colorado/';
 const out=process.env.AUDIT_OUTPUT||'audit-results';
 await mkdir(out,{recursive:true});
@@ -101,6 +101,9 @@ for(const [engine,name,viewport] of profiles){
     await offlinePage.goto(new URL('learn.html',base).href,{waitUntil:'domcontentloaded'});
     await offlinePage.evaluate(async(saved)=>{localStorage.setItem('high-colorado-demo-v1',saved);await navigator.serviceWorker.ready;},saved);
     await offlinePage.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    // Network emulation may not cover a service worker's own fetches.
+    // The local server also drops TCP connections while this marker exists.
+    await writeFile(process.env.AUDIT_OFFLINE_MARKER||'/tmp/hc-offline','offline');
     await offlineContext.setOffline(true);
     await offlinePage.goto(new URL('planner.html',base).href,{waitUntil:'domcontentloaded'});
     await offlinePage.waitForFunction(()=>document.getElementById('daysLabel').textContent==='2 climb days');
@@ -109,10 +112,11 @@ for(const [engine,name,viewport] of profiles){
     await offlinePage.goto(new URL('missing-offline-page.html',base).href,{waitUntil:'domcontentloaded'});
     await offlinePage.getByRole('heading',{name:'High Colorado is offline.'}).waitFor();
     await offlinePage.screenshot({path:out+'/'+name+'-offline-fallback.png'});
+    await rm(process.env.AUDIT_OFFLINE_MARKER||'/tmp/hc-offline',{force:true});
     await offlineContext.setOffline(false);
     const response=await offlinePage.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});
     assert.ok(response?.ok(),'online recovery');
-   }finally{await offlineContext.close();}
+   }finally{await rm(process.env.AUDIT_OFFLINE_MARKER||'/tmp/hc-offline',{force:true});await offlineContext.close();}
   }
   assert.deepEqual(errors,[],name+' uncaught page errors');
   results.push({name,status:'passed'});console.log(name+' passed');

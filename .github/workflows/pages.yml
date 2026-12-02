@@ -36,7 +36,8 @@ jobs:
         run: |
           mkdir -p /tmp/hc-site/High-Colorado
           git archive HEAD | tar -x -C /tmp/hc-site/High-Colorado
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/hc-site > /tmp/hc-server.log 2>&1 &
+          rm -f /tmp/hc-offline
+          python3 tests/audit-server.py > /tmp/hc-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/High-Colorado/ > /dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4173/High-Colorado/ > /dev/null
           AUDIT_OUTPUT="$GITHUB_WORKSPACE/audit-results" node /tmp/hc-audit/browser-audit.mjs

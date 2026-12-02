@@ -90,7 +90,7 @@ let state={peakIds:[],startDate:new Date().toISOString().slice(0,10),startTimes:
 try{state=HCTripStorage.read(localStorage,KEY,state,PEAKS.map(p=>p.id))}catch{}
 let activeId=state.peakIds[0],map,markers=[];
 const $=id=>document.getElementById(id);const trip=()=>state.peakIds.map(id=>PEAKS.find(p=>p.id===id)).filter(Boolean);const active=()=>PEAKS.find(p=>p.id===activeId)||trip()[0];
-function persist(){let saved=false;try{saved=HCTripStorage.write(localStorage,KEY,state)}catch{}const status=$('storageWarning');if(status)status.hidden=saved;return saved;}
+function persist(){let saved=false;try{saved=HCTripStorage.write(localStorage,KEY,state)}catch{}const status=$('storageWarning');if(status)status.hidden=saved;const button=$('saveBtn');if(button)button.textContent=saved?'Saved locally':'Save locally';return saved;}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function fmtDate(offset){const d=new Date(state.startDate+'T12:00:00');d.setDate(d.getDate()+offset);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
 function riskClass(v){return String(v).toLowerCase().replaceAll(' ','-')}
